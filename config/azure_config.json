@@ -1,0 +1,51 @@
+{
+  "content_filter": {
+    "categories": [
+      "hate",
+      "violence",
+      "sexual",
+      "self_harm"
+    ],
+    "comment": "Mirrors Azure OpenAI content-filter configuration: four harm categories, severity thresholds per direction. Local lexicon scorer stands in for the Azure classifier.",
+    "input_block_severity": "medium",
+    "output_block_severity": "medium",
+    "severity_order": [
+      "safe",
+      "low",
+      "medium",
+      "high"
+    ]
+  },
+  "prompt_shields": {
+    "document_attacks": true,
+    "user_prompt_attacks": true
+  },
+  "resource": {
+    "api_version": "2024-10-21",
+    "deployments": {
+      "chat": "gpt-4o-mini-energy (emulated locally by the grounded composer)",
+      "embeddings": "text-embedding-3-small (emulated locally by the TF-IDF vector profile)"
+    },
+    "name": "energy-assistant-aoai (LOCAL EMULATION \u2014 no Azure account is used)"
+  },
+  "responsible_ai": {
+    "abstain_below_retrieval_score": 0.18,
+    "audit_log": true,
+    "escalate_safety_critical": true,
+    "groundedness_threshold": 0.55
+  },
+  "search": {
+    "hybrid": {
+      "fusion": "reciprocal_rank_fusion",
+      "keyword_weight": 0.5,
+      "rrf_k": 60,
+      "vector_weight": 0.5
+    },
+    "index_name": "energy-ops-index",
+    "min_answer_bm25": 6.0,
+    "min_answer_score": 0.18,
+    "semantic_configuration": "semantic-ops",
+    "top_k": 4,
+    "vector_profile": "hnsw-cosine"
+  }
+}
