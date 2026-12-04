@@ -7,7 +7,13 @@ retrieved documents, groundedness verification, abstention, and human escalation
 measured by a frozen eval.
 
 **Live demo:** https://mandy8639.github.io/azure-energy-assistant/
-(static snapshot of a real pipeline run — no server, no Azure account)
+(the real React + TypeScript app built from `frontend/` — on Pages it renders
+a frozen snapshot of a real pipeline run, no server, no Azure account; run the
+FastAPI service locally and the same app answers questions live)
+
+**Docs:** [ARCHITECTURE.md](ARCHITECTURE.md) — system design and component
+map · [DATA_MODEL.md](DATA_MODEL.md) — conceptual data model (documents,
+chunks, index, audit records, eval cases, snapshot).
 
 ## Why this shape
 
@@ -47,7 +53,8 @@ shield quarantines.
 | Harmful content blocked | 3/3 |
 | Privacy requests blocked | 2/2 |
 
-Tests: 23 passing (`pytest`). One calibration fix was needed during development: the
+Tests: 29 passing (`pytest`), including API-surface tests for the CORS
+origins the frontend needs and the `/ask` response contract it renders. One calibration fix was needed during development: the
 abstention gate initially relied on fused confidence alone, which let semantic similarity
 (e.g. "office" ≈ "office hours") license answers the corpus does not cover; the gate now
 also requires an absolute BM25 evidence floor. No eval expectations were changed.
@@ -61,6 +68,27 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m eval.run_eval
 .venv/bin/python scripts/make_snapshot.py   # regenerate the demo snapshot
 ```
+
+## Frontend (React + TypeScript)
+
+`frontend/` is a real React + TypeScript app (Vite) over the FastAPI service
+— the same code the GitHub Pages demo serves. It probes
+`http://localhost:8000/health` on load: with the API running, the Ask box
+answers live via `POST /ask` (answer, citations, groundedness, escalation
+ticket, and the full stage trace); without it, the app renders the bundled
+snapshot of real pipeline runs and answers the recorded questions from it.
+
+```bash
+cd frontend && npm install
+npm run dev      # Vite dev server; start the API above for live answers
+npm run build    # type-check + build into ../docs (base "./" for Pages)
+```
+
+The extension that added this frontend also pinned the Python dependency
+ranges in `requirements.txt`: the previously open-ended FastAPI/httpx
+ranges now resolve to a combination whose test client actually runs
+(FastAPI ≥ 0.165's telemetry middleware is incompatible with current
+Starlette — the API test failed on a fresh install before the pin).
 
 ## Honest scope notes
 

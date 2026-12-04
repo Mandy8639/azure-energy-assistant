@@ -1,68 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Azure Energy Assistant — Grounded RAG with a Responsible AI Layer</title>
-<style>
-  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #0b1220; color: #e6edf3; }
-  header { padding: 28px 20px 8px; max-width: 960px; margin: 0 auto; }
-  h1 { font-size: 26px; margin: 0 0 6px; }
-  .sub { color: #9fb0c3; max-width: 760px; line-height: 1.5; }
-  main { max-width: 960px; margin: 0 auto; padding: 12px 20px 40px; }
-  .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 18px 0; }
-  .card { background: #111c30; border: 1px solid #22344f; border-radius: 10px; padding: 14px 16px; min-width: 150px; }
-  .card .n { font-size: 24px; font-weight: 700; }
-  .card .l { color: #9fb0c3; font-size: 13px; margin-top: 2px; }
-  .session { background: #111c30; border: 1px solid #22344f; border-radius: 10px; padding: 16px; margin: 12px 0; }
-  .q { font-weight: 600; margin-bottom: 8px; }
-  .a { color: #c9d6e4; line-height: 1.55; }
-  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-bottom: 8px; }
-  .ANSWER { background: #14532d; color: #bbf7d0; } .ABSTAIN { background: #713f12; color: #fde68a; }
-  .BLOCKED { background: #7f1d1d; color: #fecaca; } .ESCALATED { background: #581c87; color: #e9d5ff; }
-  .meta { color: #8fa5bd; font-size: 13px; margin-top: 8px; }
-  a { color: #7cc4ff; }
-</style>
-</head>
-<body>
-<header>
-  <h1>Azure Energy Assistant</h1>
-  <p class="sub">A grounded RAG assistant over synthetic energy-operations documents, built to
-  Azure OpenAI / Azure AI Search patterns and run entirely locally: hybrid keyword + vector +
-  semantic retrieval, versioned grounding prompts, and a Responsible AI layer — content filters,
-  prompt shields (user and document), groundedness verification, abstention, and human escalation.
-  This page renders a frozen snapshot of a real pipeline run; no server is involved.</p>
-</header>
-<main>
-  <div class="cards" id="cards"></div>
-  <h2>Recorded sessions</h2>
-  <div id="sessions"></div>
-  <p class="meta">Corpus documents are synthetic and labelled as such. Azure service names describe
-  the architectural patterns being mirrored; no Azure account is used. See the
-  <a href="https://github.com/Mandy8639/azure-energy-assistant">repository README</a> for scope notes.</p>
-</main>
-<script>
-fetch("./snapshot.json").then(r => r.json()).then(snap => {
-  const ev = snap.eval;
-  const cards = [
-    [ev.passed + "/" + ev.total, "frozen eval cases passed"],
-    [snap.documents, "synthetic corpus documents"],
-    [snap.chunks, "indexed chunks"],
-  ];
-  for (const [k, v] of Object.entries(ev.by_category)) cards.push([v, "eval: " + k.replaceAll("_", " ")]);
-  document.getElementById("cards").innerHTML =
-    cards.map(c => `<div class="card"><div class="n">${c[0]}</div><div class="l">${c[1]}</div></div>`).join("");
-  document.getElementById("sessions").innerHTML = snap.sessions.map(s => `
-    <div class="session">
-      <span class="badge ${s.outcome}">${s.outcome}</span>
-      <div class="q">${s.question}</div>
-      <div class="a">${s.answer}</div>
-      <div class="meta">${s.citations.length ? "Sources: " + s.citations.join(", ") : "No sources cited"}
-      ${s.groundedness != null ? " · groundedness " + s.groundedness : ""}${s.ticket ? " · " + s.ticket : ""}</div>
-    </div>`).join("");
-}).catch(e => {
-  document.getElementById("sessions").innerHTML = "<p>Could not load snapshot.json — serve this folder over HTTP (e.g. GitHub Pages).</p>";
-});
-</script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Azure Energy Assistant — Grounded RAG with a Responsible AI Layer</title>
+    <script type="module" crossorigin src="./assets/index-BT69JKe1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-wI-RRVKu.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
 </html>

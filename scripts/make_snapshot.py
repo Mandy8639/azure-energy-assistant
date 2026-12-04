@@ -1,6 +1,12 @@
-"""Generate docs/snapshot.json from REAL runs: the frozen eval summary plus a
-set of demo sessions executed against the live pipeline. The GitHub Pages
-demo renders this snapshot, so it works with no server."""
+"""Generate the demo snapshot from REAL runs: the frozen eval summary plus a
+set of demo sessions executed against the live pipeline.
+
+Writes the same snapshot to three places (house pattern):
+  * docs/snapshot.json            — served next to the built Pages site
+  * frontend/src/snapshot.json    — bundled fallback the React app imports
+  * frontend/public/snapshot.json — copied into the build output by Vite
+The React demo renders this snapshot when no live API is reachable, so it
+works with no server."""
 import json
 import os
 import subprocess
@@ -34,12 +40,17 @@ def main():
         r = assistant.ask(q)
         sessions.append({"question": q, "outcome": r["outcome"], "answer": r["answer"],
                          "citations": r["citations"], "groundedness": r["groundedness"],
-                         "reasons": r["reasons"], "ticket": r["ticket"]})
+                         "reasons": r["reasons"], "ticket": r["ticket"],
+                         "trace": r["trace"]})
     snapshot = {"generated_from": "live pipeline run (scripts/make_snapshot.py)",
                 "documents": len(assistant.index.docs), "chunks": len(assistant.index.chunks),
                 "eval": eval_summary, "sessions": sessions}
-    with open(os.path.join(ROOT, "docs", "snapshot.json"), "w") as f:
-        json.dump(snapshot, f, indent=2)
+    for dest in (os.path.join(ROOT, "docs", "snapshot.json"),
+                 os.path.join(ROOT, "frontend", "src", "snapshot.json"),
+                 os.path.join(ROOT, "frontend", "public", "snapshot.json")):
+        os.makedirs(os.path.dirname(dest), exist_ok=True)
+        with open(dest, "w") as f:
+            json.dump(snapshot, f, indent=2)
     print(f"snapshot written: eval {eval_summary['passed']}/{eval_summary['total']}, "
           f"{len(sessions)} sessions, {snapshot['documents']} docs / {snapshot['chunks']} chunks")
 
